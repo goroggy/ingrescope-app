@@ -1,0 +1,59 @@
+# IngreScope
+
+> Which chemical substances occur in foods, dietary supplements and cosmetics. A non-commercial database that links FooDB, NIH DSLD and EU CosIng through one list of substances.
+
+The IngreScope web page draws everything in the browser from Parquet files, so its HTML holds no data. Read the files below instead.
+
+- Terms: the compiled tables are CC BY-NC 4.0 (non-commercial, credit required). Files whose name starts with `off_` hold Open Food Facts data under ODbL 1.0. The `health_claim` files hold texts of the European Union and the `cosmetic_opinion` files its lists of opinions, both under CC BY 4.0. Pictures have their own licences.
+- Most food records are estimates, not measurements. Check the evidence status before quoting an amount: `quantified` = recorded amount, with its origin in `source_reference`, `detected` = present without amount, `estimated` = predicted by FooDB, `unspecified` = FooDB does not say.
+- A record with a `doubt` is clearly doubtful, is about something else than the food, or is a zero or a bare report without any source; the table `doubt` gives the reason. The web page hides it at first, and `food_count` leaves it out. Do not quote such a record. A `detected` record can have a `doubt` too.
+- The number of records of a substance in a food is no weight of evidence: sources copy from each other. Repeats that could be recognised are left out.
+- In a random sample of 200 measured substances, 9.5% had an error (95% interval 6.2 to 14.4%), 5.0% a visible one; those were corrected, others surely remain. Name the original source with every amount.
+- A missing record does not mean that the substance is absent. A record with `is_absent` = true is recorded as zero. For the foods that contain a substance, count `quantified` records above zero without a `doubt`, as `food_count` does.
+- Files whose name starts with `health_claim` quote the EU register of health claims. Quote `claim_text` unchanged, with its `claim_status` and `conditions_of_use`. A claim with the status `non_authorised` was refused: never present it as a fact.
+- The `cosmetic_opinion` files only say that a committee published an opinion and link to it. Read the opinion itself before you say what it found.
+- `substance_id` and `food_id` join the tables. They may change between versions.
+- This is not medical, dietary, toxicological or regulatory advice.
+- Cite as: Görög, G. (2027). IngreScope: substances in foods, dietary supplements and cosmetics (version 1.0.3) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25869094 (if it does not open, the package has not been released there yet)
+- Errors, questions and rights: gorog.gyorgy@semmelweis.hu
+
+## Documentation
+
+- [Data dictionary and known limits](docs/DATA_DICTIONARY.md): what the tables mean, how links were made, known defects
+- [Files and columns](docs/FILES.md): row counts, columns and types of every data file
+- [Sources and attribution](docs/ATTRIBUTION.md): terms of each source, required citations, what was left out
+- [Data licence](docs/DATA_LICENSE.md): what you may do with the data
+
+## Data
+
+Apache Parquet files.
+
+- [allergen.parquet](data/allergen.parquet): allergens named by EU food and cosmetics law
+- [cosmetic.parquet](data/cosmetic.parquet): INCI names of cosmetic ingredients with function and EU status
+- [cosmetic_annex.parquet](data/cosmetic_annex.parquet): which annex entries of the EU Cosmetics Regulation CosIng gives for each cosmetic ingredient, with the condition under which they apply
+- [cosmetic_opinion.parquet](data/cosmetic_opinion.parquet): opinions of the EU scientific committees on cosmetic ingredients: title, number, date and link (CC BY 4.0)
+- [cosmetic_opinion_ingredient.parquet](data/cosmetic_opinion_ingredient.parquet): which cosmetic ingredient an opinion is about
+- [cosmetic_regulation.parquet](data/cosmetic_regulation.parquet): entries of the annexes of the EU Cosmetics Regulation
+- [cosmetic_source.parquet](data/cosmetic_source.parquet): what a cosmetic ingredient is made from or with, or the kind of synthetic material it is
+- [doubt.parquet](data/doubt.parquet): why some records are marked as doubtful: one reason for each value of `occurrence.doubt`
+- [food.parquet](data/food.parquet): foods with food group, species and lineage
+- [food_allergen.parquet](data/food_allergen.parquet): EU food allergens linked to foods
+- [food_picture.parquet](data/food_picture.parquet): credits of the pictures in food-pictures/: creator, licence, source page and changes
+- [health_claim.parquet](data/health_claim.parquet): EU health claims, authorised and refused, quoted with status and conditions of use (CC BY 4.0)
+- [health_claim_reference.parquet](data/health_claim_reference.parquet): EFSA opinions and legal acts behind each health claim
+- [health_claim_substance.parquet](data/health_claim_substance.parquet): which substance a health claim is about
+- [occurrence.parquet](data/occurrence.parquet): which substance was recorded in which food, with amount and evidence status
+- [off_product.parquet](data/off_product.parquet): packaged foods from Open Food Facts that contain a listed substance (ODbL)
+- [plant_picture.parquet](data/plant_picture.parquet): credits of the pictures in plant-pictures/: plants in cosmetics that are no food, mostly old plates
+- [protein_picture.parquet](data/protein_picture.parquet): credits of the pictures in protein-pictures/: experimental 3D structures of enzymes and other proteins
+- [separate_record.parquet](data/separate_record.parquet): substances recorded both as a total and as one part of it, such as Vitamin E and alpha-Tocopherol, in both directions
+- [source_reference.parquet](data/source_reference.parquet): where each recorded value comes from: publication, database entry, web page, FooDB itself where it names no original source, or none
+- [substance.parquet](data/substance.parquet): substances with names, chemical family and the number of foods, supplements and cosmetics
+- [substance_allergen.parquet](data/substance_allergen.parquet): allergens linked to substances
+- [substance_function.parquet](data/substance_function.parquet): functional roles of substances (MeSH, PubChem)
+- [supplement.parquet](data/supplement.parquet): ingredient names on US supplement labels, with typical doses and the linked substance
+- [supplement_dose.parquet](data/supplement_dose.parquet): which ingredient name is on which supplement label, with the dose
+- [supplement_label.parquet](data/supplement_label.parquet): US supplement products and brands
+- [supplement_source.parquet](data/supplement_source.parquet): the plant or material that a supplement ingredient name stands for, read from the name
+- [synonym.parquet](data/synonym.parquet): other names of the substances
+- [wikipedia_text.parquet](data/wikipedia_text.parquet): first sentences of English Wikipedia articles about foods, plants and compounds, shortened (CC BY-SA 4.0)

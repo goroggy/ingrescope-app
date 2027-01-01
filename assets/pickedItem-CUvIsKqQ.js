@@ -1,0 +1,1 @@
+function e(e){let t=null,n=!1,r=n=>history[n](null,``,t===null?`#/${e}`:`#/${e}/${t}`);return{id:()=>t,toggle:e=>{t=e===t?null:e,n=!1,r(`pushState`)},clear:()=>{t!==null&&(t=null,r(`pushState`))},open:e=>{t=e,n=!0},exclude:e=>e===t?n?!0:(t=null,r(`replaceState`),!1):!1,filterChanged:()=>{n=!1}}}var t=(e,t,n)=>t===null||e.some(e=>e[n]===t[n])?e:[t,...e];export{t as n,e as t};
