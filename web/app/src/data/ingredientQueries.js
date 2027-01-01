@@ -98,7 +98,7 @@ export function createIngredientQueries({ query, link }) {
       const rows = await query(`
       SELECT food_id, food_name, food_group, min(status)::VARCHAR AS status, quantity_unit, analysis_method, doubt, any_value(reason) AS doubt_reason,
              min(lowest) AS low, median(quantity_value) AS middle, max(highest) AS high, count(quantity_low) > 0 AS has_range, bool_or(is_dryness_unknown) AS is_dryness_unknown,
-             bool_or(is_unit_doubtful) AS is_unit_doubtful, count(*) AS record_count, count(*) OVER () AS match_count,
+             bool_or(is_unit_doubtful) AS is_unit_doubtful, count(*) AS record_count, count(*) FILTER (highest = 0) AS zero_count, count(*) OVER () AS match_count,
              string_agg(DISTINCT reference_id::VARCHAR, ',') AS reference_ids
       FROM occurrence JOIN food USING (food_id) LEFT JOIN doubt USING (doubt)
            LEFT JOIN (SELECT reference_id, reference FROM source_reference) USING (reference_id)

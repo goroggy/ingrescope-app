@@ -43,11 +43,13 @@ export const formatRange = (low, high) =>
 // The method Phenol-Explorer names (hydrolysis also sets free what is bound, so its two methods do not measure the same), or the note that the
 // amount was corrected from the article.
 export const methodNote = (method) => (method ? element("div", { class: "note" }, method) : null);
-// Beside a range of Dr. Duke's database.
+// Beside an amount of Dr. Duke's database.
 export const drynessMark = (isUnknown) => (isUnknown
   ? element("span", { class: "doubt", title: DRYNESS_TEXT }, "Fresh or dry?")
   : null);
-export const DRYNESS_TEXT = "“Fresh or dry?” means that the source gives a range and does not say whether it is of the fresh or the dried material.";
+// How many of the records found none. They count in the median and the range.
+export const recordCountCell = ({ record_count: count, zero_count: zeros }) => element("td", { class: "number" }, formatCount(count), zeros ? note(`${formatCount(zeros)} of zero`) : null);
+export const DRYNESS_TEXT = "“Fresh or dry?” means that the source does not say whether the amount is of the fresh or the dried material. A range can go from one to the other.";
 
 export const allergenMark = (isAllergen) =>
   isAllergen ? element("span", { class: "allergen", title: "Linked to an allergen" }, "⚠") : null;

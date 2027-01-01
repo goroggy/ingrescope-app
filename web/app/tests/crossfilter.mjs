@@ -301,7 +301,8 @@ async function checkSorting() {
         continue; // folded away
       const read = (column) => table.locator("tbody tr").evaluateAll((rows, index) => rows.map(({ cells }) => {
         const cell = cells[index];
-        const own = cell.querySelector(":scope > div") && !cell.classList.contains("reference") ? cell.querySelector(":scope > div").firstChild : cell;
+        const own = cell.querySelector(":scope > div") && !cell.classList.contains("reference") ? cell.querySelector(":scope > div").firstChild
+          : cell.matches(".number:has(> .note)") ? cell.firstChild : cell; // "36", and below it "6 of zero"
         return { text: own.textContent.replace("⚠", "").trim(), isNumber: cell.classList.contains("number"), next: cells[index + 1]?.textContent.trim(), unit: [...cells].find((entry) => entry.classList.contains("unit"))?.textContent.trim() };
       }), column);
       const usual = await table.locator("tbody").innerText();
@@ -694,7 +695,7 @@ async function checkSources() {
   const page = await open({ viewport: { width: 1600, height: 900 } }, "#/food");
   const cell = `${MAIN} #measurements td.reference`;
   const expected = [
-    ["Milk (Cow)", null, "https://pubmed.ncbi.nlm.nih.gov/"], ["Cucumber", null, "https://phytochem.nal.usda.gov/"],
+    ["Milk (Cow)", null, "https://pubmed.ncbi.nlm.nih.gov/"], ["Roman camomile", null, "https://phytochem.nal.usda.gov/"],
   ];
   for (const [food, compound, source] of expected) {
     await showAll(page);

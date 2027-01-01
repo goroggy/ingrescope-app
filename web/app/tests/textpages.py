@@ -92,38 +92,28 @@ problems: list[str] = []
 connection = duckdb.connect()
 for name in ("occurrence", "food", "substance", "source_reference"):
     connection.execute(f"CREATE VIEW {name} AS SELECT * FROM read_parquet('{(DIST / 'data' / name).as_posix()}.parquet')")
-# The rule of the app, written down a second time: a recorded amount above zero without a doubt.
+# The rule of the app, written down a second time: a recorded amount without a doubt, zeros only beside an amount above zero.
 connection.execute("""CREATE TABLE shown AS SELECT *, coalesce(quantity_value, quantity_low) AS low, coalesce(quantity_value, quantity_high) AS high
-    FROM occurrence WHERE status = 'quantified' AND doubt IS NULL AND NOT is_absent AND quantity_value IS DISTINCT FROM 0
-    AND coalesce(quantity_value, quantity_high) > 0""")
-held_back = set(json.loads((Path(__file__).parents[1] / "textpages" / "heldBack.json").read_text(encoding="utf-8"))["foods"])
-# 100 g of a food cannot hold more than 100 g; 3 g are left for rounding and for other samples. Such a food has to be held back.
+    FROM occurrence WHERE status = 'quantified' AND doubt IS NULL AND NOT is_absent AND coalesce(quantity_value, quantity_high) IS NOT NULL""")
+balance = json.loads((Path(__file__).parents[1] / "src" / "model" / "massBalance.json").read_text(encoding="utf-8"))
+connection.executemany("DELETE FROM shown WHERE food_id = ? AND reference_id = ? AND high > 0", balance["allAmountsOf"])
+connection.executemany(f"""DELETE FROM shown WHERE food_id = ? AND reference_id = ? AND high > 0 AND quantity_unit = 'mg/100 g'
+    AND substance_id IN ({", ".join(map(str, balance["mainComponents"]))})""", balance["mainComponentsOf"])
+connection.execute("DELETE FROM shown WHERE (food_id, substance_id) NOT IN (SELECT (food_id, substance_id) FROM shown WHERE high > 0)")
+# 100 g of a food cannot hold more than 100 g; 3 g are left for rounding. No source whose amounts are shown may say otherwise.
 MAIN_COMPONENTS, MOST_GRAMS = ("water", "proteins", "fat", "carbohydrate", "ash"), 103
-impossible = {name for (name,) in connection.execute(f"""SELECT food_name FROM (
-        SELECT food_id, coalesce(median(quantity_value), min(low)) / 1000 AS grams FROM shown JOIN substance USING (substance_id)
-        WHERE quantity_unit = 'mg/100 g' AND lower(substance_name) IN {MAIN_COMPONENTS} GROUP BY food_id, lower(substance_name)) JOIN food USING (food_id)
-    GROUP BY food_name HAVING sum(grams) > {MOST_GRAMS}""").fetchall()}
-# The same sum in another way: zeros count, and a range counts with its middle.
-impossible |= {name for (name,) in connection.execute(f"""SELECT food_name FROM (
-        SELECT food_id, median(coalesce(quantity_value, (quantity_low + quantity_high) / 2)) / 1000 AS grams
-        FROM occurrence JOIN substance USING (substance_id) JOIN source_reference USING (reference_id)
-        WHERE status = 'quantified' AND doubt IS NULL AND source_reference.kind <> 'none' AND quantity_unit = 'mg/100 g'
-          AND lower(substance_name) IN {MAIN_COMPONENTS} AND coalesce(quantity_value, quantity_low + quantity_high) IS NOT NULL
-        GROUP BY food_id, lower(substance_name)) JOIN food USING (food_id)
-    GROUP BY food_name HAVING count(*) = {len(MAIN_COMPONENTS)} AND sum(grams) > {MOST_GRAMS}""").fetchall()}
-if impossible != held_back:
-    problems.append(f"impossible sums that are not held back: {sorted(impossible - held_back)}; held back without one: {sorted(held_back - impossible)}")
-zeros = {(food, substance, unit, method): count for food, substance, unit, method, count in connection.execute("""
-    SELECT food_id, substance_id, quantity_unit, analysis_method, count(*) FROM occurrence
-    WHERE status = 'quantified' AND doubt IS NULL AND quantity_value = 0 GROUP BY ALL""").fetchall()}
-connection.execute("DELETE FROM shown WHERE food_id IN (SELECT food_id FROM food WHERE food_name IN (SELECT unnest(?)))", [sorted(held_back)])
+impossible = connection.execute(f"""SELECT food_name, reference, sum(grams) AS total FROM (
+        SELECT food_id, reference_id, median(coalesce(quantity_value, (quantity_low + quantity_high) / 2)) / 1000 AS grams FROM shown JOIN substance USING (substance_id)
+        WHERE quantity_unit = 'mg/100 g' AND lower(substance_name) IN {MAIN_COMPONENTS} GROUP BY food_id, reference_id, lower(substance_name))
+    JOIN food USING (food_id) JOIN source_reference USING (reference_id) GROUP BY ALL HAVING total > {MOST_GRAMS}""").fetchall()
+problems += [f"{reference}: {total:.1f} g in 100 g of {name}" for name, reference, total in impossible]
 references = dict(connection.execute("SELECT reference_id, reference FROM source_reference").fetchall())
-food_names = {number: name for number, name in connection.execute("SELECT food_id, food_name FROM food").fetchall() if name not in held_back}
+food_names = dict(connection.execute("SELECT food_id, food_name FROM food").fetchall())
 expected: dict[tuple, list] = defaultdict(list)
-for food, substance, unit, method, middle, low, high, count, ids in connection.execute("""
-        SELECT food_id, substance_id, quantity_unit, analysis_method, median(quantity_value), min(low), max(high), count(*), list(DISTINCT reference_id)
+for food, substance, unit, method, middle, low, high, count, zero, ids in connection.execute("""
+        SELECT food_id, substance_id, quantity_unit, analysis_method, median(quantity_value), min(low), max(high), count(*), count(*) FILTER (high = 0), list(DISTINCT reference_id)
         FROM shown GROUP BY ALL""").fetchall():
-    row = (unit, method, middle, low, high, count, {references[i] for i in ids})
+    row = (unit, method, middle, low, high, count, zero, {references[i] for i in ids})
     expected["food", food].append((substance, *row))
     expected["ingredient", substance].append((food, *row))
 
@@ -137,7 +127,7 @@ if sorted(entries) != sorted([home, *(home + address for address in pages)]):
 
 page_of = {(address.split("/")[0], page.app_id): address for address, page in pages.items() if page.app_id is not None}
 if {key[1] for key in page_of if key[0] == "food"} != set(food_names):
-    problems.append("the foods with a page are not those that should have one")
+    problems.append("not every food has a page")
 without_page = {key[1] for key in expected if key[0] == "ingredient"} - {key[1] for key in page_of if key[0] == "ingredient"}
 checked = 0
 named_without_page = set()
@@ -160,13 +150,11 @@ for (kind, number_of_row), address in page_of.items():
         if key not in wanted:
             problems.append(f"{address}: {name['text']} {key} is not in the data as a certain amount")
             continue
-        value, low, high, records, names = wanted[key]
+        value, low, high, records, zero, names = wanted[key]
         ends = [number(text) for text in span["text"].split("–")] if span["text"] else None
         if not agrees(number(middle["text"]), value) or not (agrees(ends[0], low) and agrees(ends[-1], high) if ends else low == high):
             problems.append(f"{address}: {name['text']} shows {middle['text']} ({span['text']}), the data {value} ({low} to {high})")
-        pair = (number_of_row, other) if kind == "food" else (other, number_of_row)
-        zero = zeros.get((*pair, key[1], key[2]))
-        if count["notes"] != ([f"and {zero:,} of zero"] if zero else []):
+        if count["notes"] != ([f"{zero:,} of zero"] if zero else []):
             problems.append(f"{address}: {name['text']} has {zero} records of zero, the page says {count['notes']}")
         if number(count["text"]) != records:
             problems.append(f"{address}: {name['text']} counts {count['text']} records, the data {records}")
@@ -204,7 +192,6 @@ for list_page in ("food/", "ingredient/"):
         problems.append(f"the app has no link to {list_page}")
 
 print(f"{len(pages)} pages, {checked} amounts compared (each stands on a food and on a substance page), {len(files)} files in the site, {sum((DIST / name).stat().st_size for name in files) / 1e6:.0f} MB")
-print(f"{len(held_back)} foods held back")
 print(f"values that are no ingredient and have no page: {sorted(named_without_page)}; substances with an amount and no page: {len(without_page)}")
 print("\n".join(problems[:40]))
 print(f"{len(problems)} problems" if problems else "No problems.")

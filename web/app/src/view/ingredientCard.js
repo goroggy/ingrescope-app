@@ -1,6 +1,6 @@
 // Everything known about one ingredient, section by section. Sections without data are named at the end.
 import {
-  DRYNESS_TEXT, RECORDS_ARE_NO_WEIGHT, creditedPicture, doubtMark, drawing, element, factList, formatCount, formatQuantity, formatRange, heading, link, methodNote, note, numberCell, proteinPicture, pubmedSearch, drynessMark,
+  DRYNESS_TEXT, RECORDS_ARE_NO_WEIGHT, creditedPicture, doubtMark, drawing, element, factList, formatCount, formatQuantity, formatRange, heading, link, methodNote, note, numberCell, proteinPicture, pubmedSearch, drynessMark, recordCountCell,
   shownOf, statusDot, statusLabel, table, tableRow, wikipediaText, wordFor,
 } from "./dom.js";
 import { fattyAcidNamed } from "../model/fattyAcids.js";
@@ -28,7 +28,7 @@ const foodRow = (row) => tableRow(
   numberCell(row.middle === null ? null : formatQuantity(row.middle)),
   numberCell(row.low === null || row.low === row.high ? null : formatRange(row.low, row.high)),
   element("td", { class: "unit" }, row.low === null ? "" : row.quantity_unit, drynessMark(row.is_dryness_unknown), doubtMark(row.is_unit_doubtful)),
-  numberCell(formatCount(row.record_count)), referenceCell(row.references, row));
+  recordCountCell(row), referenceCell(row.references, row));
 
 // Open Food Facts estimates a share from the order of the ingredients; only the shares of bulk ingredients are kept.
 const hasShare = (row) => row.percent_estimate !== null;

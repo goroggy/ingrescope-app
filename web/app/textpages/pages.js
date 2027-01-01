@@ -10,10 +10,9 @@ import { FIRST_KINDS, ZERO } from "../src/model/status.js";
 import { structurePicture } from "../src/view/ingredientCard.js";
 import { referenceLine } from "../src/view/sourceReference.js";
 import {
-  DRYNESS_TEXT, RECORDS_ARE_NO_WEIGHT, drawing, drynessMark, element, factList, formatCount, formatQuantity, formatRange, heading, link, methodNote, note, numberCell,
+  DRYNESS_TEXT, RECORDS_ARE_NO_WEIGHT, drawing, drynessMark, recordCountCell, element, factList, formatCount, formatQuantity, formatRange, heading, link, methodNote, note, numberCell,
   proteinPicture, pubmedSearch, table, tableRow, wikipediaText, wordFor,
 } from "../src/view/dom.js";
-import HELD_BACK from "./heldBack.json";
 import { assignSlugs } from "./slugs.js";
 
 const TABLES = ["occurrence", "food", "substance", "synonym", "substance_function", "source_reference", "food_allergen",
@@ -37,18 +36,14 @@ export async function prepare() {
   await database.load(TABLES);
   const { query } = database;
   const kinds = FIRST_KINDS.map((kind) => `'${kind}'`).join(", ");
-  const all = await query("SELECT * FROM food ORDER BY food_name");
-  const heldBack = all.filter((row) => HELD_BACK.foods.includes(row.food_name));
-  if (heldBack.length !== HELD_BACK.foods.length)
-    throw new Error("heldBack.json names a food that is not in the data");
-  const foods = all.filter((row) => !heldBack.includes(row));
-  const isShown = `kind IN (${kinds}) AND highest > 0`;
-  const heldBackIds = heldBack.map((row) => row.food_id).join(",") || "NULL";
+  const foods = await query("SELECT * FROM food ORDER BY food_name");
+  // As on the ingredient page of the app: zeros count where the food also has an amount above zero.
   const amounts = await query(`
-    WITH shown AS (SELECT * FROM occurrence WHERE ${isShown} AND food_id IN (${foods.map((row) => row.food_id).join(",")})),
+    WITH shown AS (SELECT * FROM (SELECT *, bool_or(kind IN (${kinds}) AND highest > 0) OVER (PARTITION BY food_id, substance_id) AS has_amount
+      FROM occurrence WHERE kind IN (${kinds}, '${ZERO.key}') AND status = 'quantified') WHERE has_amount),
     groups AS (
       SELECT food_id, substance_id, quantity_unit, analysis_method, min(lowest) AS low, median(quantity_value) AS middle, max(highest) AS high,
-             count(quantity_low) > 0 AS has_range, bool_or(is_dryness_unknown) AS is_dryness_unknown, bool_or(is_unit_doubtful) AS is_unit_doubtful, count(*) AS record_count
+             count(quantity_low) > 0 AS has_range, bool_or(is_dryness_unknown) AS is_dryness_unknown, bool_or(is_unit_doubtful) AS is_unit_doubtful, count(*) AS record_count, count(*) FILTER (highest = 0) AS zero_count
       FROM shown GROUP BY food_id, substance_id, quantity_unit, analysis_method),
     sources AS (
       SELECT food_id, substance_id, quantity_unit, analysis_method, reference_id, count(*) OVER same AS source_count,
@@ -57,18 +52,20 @@ export async function prepare() {
       WINDOW same AS (PARTITION BY food_id, substance_id, quantity_unit, analysis_method)),
     first_sources AS (
       SELECT food_id, substance_id, quantity_unit, analysis_method, any_value(source_count) AS source_count, string_agg(reference_id::VARCHAR, ',' ORDER BY place) AS reference_ids
-      FROM sources WHERE place <= ${SOURCES_AT_AMOUNT} GROUP BY food_id, substance_id, quantity_unit, analysis_method),
-    zeros AS (
-      SELECT food_id, substance_id, quantity_unit, analysis_method, count(*) AS zero_count
-      FROM occurrence WHERE kind = '${ZERO.key}' AND status = 'quantified' GROUP BY food_id, substance_id, quantity_unit, analysis_method)
-    SELECT groups.*, source_count, reference_ids, zero_count
-    FROM groups LEFT JOIN zeros ON groups.food_id = zeros.food_id AND groups.substance_id = zeros.substance_id
-         AND groups.quantity_unit IS NOT DISTINCT FROM zeros.quantity_unit AND groups.analysis_method IS NOT DISTINCT FROM zeros.analysis_method
-    LEFT JOIN first_sources ON groups.food_id = first_sources.food_id AND groups.substance_id = first_sources.substance_id
+      FROM sources WHERE place <= ${SOURCES_AT_AMOUNT} GROUP BY food_id, substance_id, quantity_unit, analysis_method)
+    SELECT groups.*, source_count, reference_ids
+    FROM groups LEFT JOIN first_sources ON groups.food_id = first_sources.food_id AND groups.substance_id = first_sources.substance_id
          AND groups.quantity_unit IS NOT DISTINCT FROM first_sources.quantity_unit AND groups.analysis_method IS NOT DISTINCT FROM first_sources.analysis_method`);
   const unsourced = amounts.filter((row) => !row.reference_ids || row.quantity_unit === null);
   if (unsourced.length)
     throw new Error(`${unsourced.length} amounts have no source or no unit, e.g. food ${unsourced[0].food_id}, substance ${unsourced[0].substance_id}`);
+
+  // The app lists substances by this stored number, so it has to fit the amounts that are shown.
+  const [{ wrong }] = await query(`SELECT count(*) AS wrong FROM substance LEFT JOIN (
+      SELECT substance_id, count(DISTINCT food_id) AS foods FROM occurrence WHERE ${`kind IN (${kinds}) AND highest > 0`} GROUP BY substance_id) USING (substance_id)
+    WHERE food_count IS DISTINCT FROM coalesce(foods, 0)`);
+  if (wrong)
+    throw new Error(`${wrong} substances have a number of foods that does not fit their amounts: run python review/mass_balance.py`);
 
   const byId = (rows, key) => new Map(rows.map((row) => [row[key], row]));
   const grouped = (rows, key) => Map.groupBy(rows, (row) => row[key]);
@@ -81,8 +78,6 @@ export async function prepare() {
     allergens: grouped(await query("SELECT food_id, allergen_name FROM food_allergen ORDER BY allergen_name"), "food_id"),
     synonyms: grouped(await query("SELECT * FROM synonym ORDER BY length(synonym), synonym"), "substance_id"),
     functions: grouped(await query("SELECT * FROM substance_function ORDER BY function_name"), "substance_id"),
-    heldBackCounts: new Map((await query(`SELECT substance_id, count(DISTINCT food_id) AS count FROM occurrence WHERE ${isShown} AND food_id IN (${heldBackIds}) GROUP BY substance_id`))
-      .map((row) => [row.substance_id, row.count])),
     slugs: { food: assignSlugs(foods, "food_id", "food_name"), ingredient: assignSlugs(described, "substance_id", "substance_name") },
   };
   return [
@@ -120,14 +115,15 @@ function sourceList(address) {
 const amountCells = (row, sources) => [
   numberCell(row.middle === null ? null : formatQuantity(row.middle)), numberCell(row.low === row.high ? null : formatRange(row.low, row.high)),
   element("td", { class: "unit" }, row.quantity_unit, drynessMark(row.is_dryness_unknown), methodNote(row.analysis_method)),
-  element("td", { class: "number" }, formatCount(row.record_count), row.zero_count === null ? null : note(`and ${formatCount(row.zero_count)} of zero`)), sources.cell(row),
+  recordCountCell(row), sources.cell(row),
 ];
 const amountNotes = (amounts) => note(RECORDS_ARE_NO_WEIGHT, amounts.some((row) => row.is_dryness_unknown) ? ` ${DRYNESS_TEXT}` : "",
   amounts.some((row) => row.has_range) ? " Some sources give a range; the median is of the single values only." : "",
-  amounts.some((row) => row.zero_count !== null) ? " “And 2 of zero” counts further records that found none; the median and the range leave them out, so they can be too high for the food as a whole." : "",
+  amounts.some((row) => row.zero_count) ? " “2 of zero” counts the records that found none; they are in the median and the range." : "",
+  " The records can be of different samples, such as raw, cooked and dried, so the medians of one food need not add up.",
   amounts.some((row) => row.source_count > SOURCES_AT_AMOUNT) ? " Where an amount rests on more sources than are named here, the app lists them all." : "");
 const appLink = (kind, id, text) => element("p", {}, element("a", { class: "open", href: `./#/${KINDS[kind].route}/${id}` }, text));
-const LEFT_OUT = "This page shows recorded amounts above zero only. Predictions of FooDB, records without an amount and doubtful records are not on it; the app can show them, marked as such. A missing substance does not mean that the food has none.";
+const LEFT_OUT = "This page lists only what has a recorded amount above zero. Predictions of FooDB, records without an amount and doubtful records are not on it; the app can show them, marked as such. A missing substance does not mean that the food has none.";
 
 // A description is cut between two names, never inside one.
 function described(start, names) {
@@ -175,8 +171,6 @@ async function foodPage(id) {
   };
 }
 
-const heldBackText = (count) => (count === undefined ? "" : ` ${formatCount(count)} more ${wordFor(count, "food")} with a recorded amount ${count === 1 ? "is" : "are"} left out here, because the amounts of the main components do not add up and have to be checked.`);
-
 async function ingredientPage(id) {
   const { database, foods, substances, amountsOfSubstance, synonyms, functions } = data;
   const substance = substances.get(id);
@@ -206,7 +200,7 @@ async function ingredientPage(id) {
         protein ? proteinPicture(protein, substance.substance_name) : substance.pubchem_cid !== null ? structurePicture(substance)
           : borrowed ? drawing(borrowed, substance.substance_name, borrowed.folder) : null),
       element("section", { class: "panel" }, heading("Foods with a recorded amount", formatCount(foodCount)),
-        table(["Food", "Median", "Range", "Unit", "Records", "Sources"], rows), amountNotes(amounts), note(LEFT_OUT, heldBackText(data.heldBackCounts.get(id)))),
+        table(["Food", "Median", "Range", "Unit", "Records", "Sources"], rows), amountNotes(amounts), note(LEFT_OUT)),
       sources.section(),
     ],
   };

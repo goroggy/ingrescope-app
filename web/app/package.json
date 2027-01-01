@@ -11,7 +11,7 @@
     "test:filters": "node tests/crossfilter.mjs",
     "test:pages": "node tests/pages.mjs",
     "test:links": "node tests/links.mjs",
-    "test:textpages": "python tests/textpages.py",
+    "test:textpages": "python review/mass_balance.py --check && python tests/textpages.py",
     "measure": "node tests/measure.mjs"
   },
   "dependencies": {
