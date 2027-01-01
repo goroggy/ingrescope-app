@@ -4,6 +4,13 @@ import { FOOD_DIMENSIONS, dimensionTree, emptySelection, foodsPassing } from "..
 import { pathSelection, pick } from "../src/model/selection.js";
 import { occurrenceWhere } from "../src/data/foodQueries.js";
 import { searchConditions, searchWords } from "../src/data/sql.js";
+import { assignSlugs, slugOf } from "../textpages/slugs.js";
+
+test("the address of a text page comes from the name, and two pages never share one", () => {
+  assert.deepEqual(["Watercress", "β-Carotene", "Crème fraîche", "6''-Acetyldaidzin", "18:1 (cis)"].map(slugOf), ["watercress", "beta-carotene", "creme-fraiche", "6-acetyldaidzin", "18-1-cis"]);
+  const rows = [[1, "(+)-Limonene"], [2, "(-)-Limonene"], [3, "Borneol"], [4, "(-)"]].map(([id, name]) => ({ id, name }));
+  assert.deepEqual([...assignSlugs(rows, "id", "name").values()], ["limonene-1", "limonene-2", "borneol", "4"]);
+});
 
 test("a hyphen parts the words of a search, but not a CAS number", () => {
   assert.deepEqual(searchWords(" Fructose-1-phosphate  acid"), ["fructose", "1", "phosphate", "acid"]);

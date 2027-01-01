@@ -12,7 +12,7 @@ const DIST = process.env.TEST_SITE ?? fileURLToPath(new URL("../dist/", import.m
 const BINARY = "application/octet-stream";
 const MIME = {
   ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml",
-  ".wasm": "application/wasm", ".parquet": BINARY, ".md": "text/markdown", ".txt": "text/plain",
+  ".wasm": "application/wasm", ".parquet": BINARY, ".md": "text/markdown", ".txt": "text/plain", ".xml": "application/xml",
   ".jpg": "image/jpeg", ".png": "image/png",
 };
 const IS_COMPRESSED = new Set([BINARY, "image/jpeg", "image/png"]);
@@ -57,7 +57,7 @@ export async function startServer() {
 
   const server = createServer((request, response) => {
     const { pathname } = new URL(request.url, "http://local");
-    const found = files.get(pathname === "/" ? "/index.html" : decodeURIComponent(pathname));
+    const found = files.get(decodeURIComponent(pathname.endsWith("/") ? `${pathname}index.html` : pathname));
     if (!found)
       return response.writeHead(404).end();
     const range = found.headers["Accept-Ranges"] && /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? "");

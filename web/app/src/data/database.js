@@ -2,18 +2,9 @@
 import * as duckdb from "@duckdb/duckdb-wasm";
 import engineModule from "@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url";
 import engineWorker from "@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js?url";
-import { nameKeyColumn } from "./nameOrder.js";
-import { reviewed } from "./reviewed.js";
-import { DOUBTFUL, KINDS, STATUSES, ZERO } from "../model/status.js";
+import { TYPES, createTable } from "./tables.js";
 
 const fileUrl = (path) => new URL(`${import.meta.env.BASE_URL}${path}`, document.baseURI);
-// kind: what a reader can switch on and off. A recorded zero and a doubtful record are kinds of their own, whatever the status.
-// A doubtful zero is doubtful: it does not say that the food has none.
-// lowest and highest: the amount, or the ends of the range where the source gives one. Such a record has no quantity_value.
-const OCCURRENCE_COLUMNS = `* REPLACE (status::evidence_status AS status),
-  (CASE WHEN doubt IS NOT NULL THEN '${DOUBTFUL.key}'
-    WHEN is_absent OR quantity_value = 0 THEN '${ZERO.key}' ELSE status END)::record_kind AS kind,
-  coalesce(quantity_value, quantity_low) AS lowest, coalesce(quantity_value, quantity_high) AS highest`;
 const megabytes = (bytes) => bytes / 1e6;
 
 async function fetchChecked(path) {
@@ -30,9 +21,8 @@ async function startEngine() {
   const connection = await database.connect();
   // DuckDB adds its version and platform to this address: public/engine/<version>/<platform>/.
   await connection.query(`SET custom_extension_repository = '${fileUrl("engine").href}'`);
-  const names = (list) => list.map(({ key }) => `'${key}'`).join(", ");
-  await connection.query(`CREATE TYPE evidence_status AS ENUM (${names(STATUSES)})`);
-  await connection.query(`CREATE TYPE record_kind AS ENUM (${names(KINDS)})`);
+  for (const type of TYPES)
+    await connection.query(type);
   return { database, connection };
 }
 
@@ -46,8 +36,7 @@ export async function openDatabase() {
     const content = fetchChecked(`data/${name}.parquet`).then((response) => response.arrayBuffer());
     const [{ database, connection }, buffer] = await Promise.all([engine, content]);
     await database.registerFileBuffer(`${name}.parquet`, new Uint8Array(buffer));
-    const columns = name === "occurrence" ? OCCURRENCE_COLUMNS : `*${nameKeyColumn(name)}`;
-    await connection.query(`CREATE TABLE ${name} AS SELECT ${columns} FROM ${reviewed(name, `read_parquet('${name}.parquet')`)}`);
+    await connection.query(createTable(name, `read_parquet('${name}.parquet')`));
     await database.dropFile(`${name}.parquet`);
   }
 

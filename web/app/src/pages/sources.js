@@ -51,13 +51,12 @@ const reliabilityPanel = () => element("section", { class: "panel document", id:
   ].map((text) => element("li", {}, text))),
   element("p", {}, "Before you rely on a number, open its source. ", element("a", { href: "./docs/DATA_DICTIONARY.md" }, "Data dictionary and all known limits"), "."));
 
-// The DOI was reserved before the package went out, so the text is right before and after that day.
 function citationPanel({ version, year, doi, title, author }) {
   const address = `https://doi.org/${doi}`;
   return element("section", { class: "panel document", id: "citation" }, heading("Cite or download the data"),
     element("p", {}, `${author} (${year}). `, element("i", {}, title), ` (version ${version}) [Data set]. Zenodo. `, link(address, address)),
-    element("p", {}, "The package at this address holds the data tables as Parquet files, for non-commercial use. If the address does not open, the package has not been released there yet. "
-      + "Until then you can read the same kind of files from this app, as ", element("a", { href: "./llms.txt" }, "llms.txt"), " describes."),
+    element("p", {}, "The package at this address holds the data tables as Parquet files, for non-commercial use. "
+      + "This app reads the same kind of files, as ", element("a", { href: "./llms.txt" }, "llms.txt"), " describes."),
     note("Please also credit the sources named below, above all the one a number comes from."));
 }
 

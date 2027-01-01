@@ -3,7 +3,7 @@ import { element, link, wordFor } from "./dom.js";
 
 const REFERENCES_IN_SIGHT = 2;
 
-function referenceLine({ kind, reference, url, doi_url: doiUrl }) {
+export function referenceLine({ kind, reference, url, doi_url: doiUrl }) {
   if (kind === "none")
     return element("div", { class: "no-reference" }, reference);
   if (kind === "publication")

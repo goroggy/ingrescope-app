@@ -1,14 +1,17 @@
 {
   "name": "ingrescope",
   "private": true,
+  "homepage": "https://goroggy.github.io/ingrescope-app/",
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && npm run textpages",
+    "textpages": "node textpages/write.mjs",
     "start": "vite preview --host 127.0.0.1 --open",
     "test": "node --test tests/*.test.js",
     "test:filters": "node tests/crossfilter.mjs",
     "test:pages": "node tests/pages.mjs",
     "test:links": "node tests/links.mjs",
+    "test:textpages": "python tests/textpages.py",
     "measure": "node tests/measure.mjs"
   },
   "dependencies": {
