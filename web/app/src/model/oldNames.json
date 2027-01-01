@@ -1,0 +1,282 @@
+{
+ "Achyranthes fauriei": {
+  "organism_synonym": "Achyranthes bidentata",
+  "wikipedia_article": "Achyranthes bidentata",
+  "picture_food_id": null,
+  "picture_plant_file": "achyranthes-bidentata.jpg",
+  "english_name": "Ox Knee"
+ },
+ "Ampelopsis veitchii": {
+  "organism_synonym": "Parthenocissus tricuspidata",
+  "wikipedia_article": "Parthenocissus tricuspidata",
+  "picture_food_id": null,
+  "picture_plant_file": null,
+  "english_name": null
+ },
+ "Angelica utilis": {
+  "organism_synonym": "Angelica keiskei",
+  "wikipedia_article": "Ashitaba",
+  "picture_food_id": 993,
+  "picture_plant_file": null,
+  "english_name": "Ashitaba"
+ },
+ "Asparagus lucidus": {
+  "organism_synonym": "Asparagus cochinchinensis",
+  "wikipedia_article": "Asparagus cochinchinensis",
+  "picture_food_id": null,
+  "picture_plant_file": null,
+  "english_name": null
+ },
+ "Barosma betulina": {
+  "organism_synonym": "Agathosma betulina",
+  "wikipedia_article": "Agathosma betulina",
+  "picture_food_id": null,
+  "picture_plant_file": "agathosma-betulina.jpg",
+  "english_name": null
+ },
+ "Boesenbergia pandurata": {
+  "organism_synonym": "Boesenbergia rotunda",
+  "wikipedia_article": "Boesenbergia rotunda",
+  "picture_food_id": null,
+  "picture_plant_file": null,
+  "english_name": null
+ },
+ "Calycanthus praecox": {
+  "organism_synonym": "Chimonanthus praecox",
+  "wikipedia_article": "Chimonanthus praecox",
+  "picture_food_id": null,
+  "picture_plant_file": "chimonanthus-praecox.jpg",
+  "english_name": null
+ },
+ "Carota sativa": {
+  "organism_synonym": "Daucus carota",
+  "wikipedia_article": "Daucus carota",
+  "picture_food_id": 1060,
+  "picture_plant_file": null,
+  "english_name": "Wild Carrot"
+ },
+ "Chamomilla vulgaris": {
+  "organism_synonym": "Matricaria chamomilla",
+  "wikipedia_article": "Matricaria chamomilla",
+  "picture_food_id": 1095,
+  "picture_plant_file": null,
+  "english_name": "Chamomile"
+ },
+ "Chlorella protothecoides": {
+  "organism_synonym": "Auxenochlorella protothecoides",
+  "wikipedia_article": "Auxenochlorella protothecoides",
+  "picture_food_id": null,
+  "picture_plant_file": null,
+  "english_name": null
+ },
+ "Chrysalidocarpus lutescens": {
+  "organism_synonym": "Dypsis lutescens",
+  "wikipedia_article": "Chrysalidocarpus lutescens",
+  "picture_food_id": null,
+  "picture_plant_file": null,
+  "english_name": null
+ },
+ "Citrullus vulgaris": {
+  "organism_synonym": "Citrullus lanatus",
+  "wikipedia_article": "Watermelon",
+  "picture_food_id": 1044,
+  "picture_plant_file": null,
+  "english_name": "Watermelon"
+ },
+ "Cnicus japonicus": {
+  "organism_synonym": "Cirsium japonicum",
+  "wikipedia_article": "Cirsium japonicum",
+  "picture_food_id": null,
+  "picture_plant_file": null,
+  "english_name": "Japanese thistle"
+ },
+ "Cyanus segetum": {
+  "organism_synonym": "Centaurea cyanus",
+  "wikipedia_article": "Centaurea cyanus",
+  "picture_food_id": null,
+  "picture_plant_file": "centaurea-cyanus.jpg",
+  "english_name": "Cornflower"
+ },
+ "Echium lycopsis": {
+  "organism_synonym": "Echium plantagineum",
+  "wikipedia_article": "Echium plantagineum",
+  "picture_food_id": null,
+  "picture_plant_file": "echium-plantagineum.jpg",
+  "english_name": "Purple Viper's-bugloss"
+ },
+ "Eugenia operculata": {
+  "organism_synonym": "Syzygium nervosum",
+  "wikipedia_article": "Syzygium nervosum",
+  "picture_food_id": null,
+  "picture_plant_file": "syzygium-nervosum.jpg",
+  "english_name": null
+ },
+ "Eupatorium rebaudianum": {
+  "organism_synonym": "Stevia rebaudiana",
+  "wikipedia_article": "Stevia rebaudiana",
+  "picture_food_id": null,
+  "picture_plant_file": "stevia-rebaudiana.jpg",
+  "english_name": null
+ },
+ "Fortunella crassifolia": {
+  "organism_synonym": "Citrus japonica",
+  "wikipedia_article": "Citrus japonica",
+  "picture_food_id": null,
+  "picture_plant_file": "citrus-japonica.jpg",
+  "english_name": null
+ },
+ "Galeopsis ochroleuca": {
+  "organism_synonym": "Galeopsis segetum",
+  "wikipedia_article": "Galeopsis segetum",
+  "picture_food_id": null,
+  "picture_plant_file": "galeopsis-segetum.jpg",
+  "english_name": "Downy Hemp-nettle"
+ },
+ "Grifola umbellata": {
+  "organism_synonym": "Polyporus umbellatus",
+  "wikipedia_article": "Polyporus umbellatus",
+  "picture_food_id": null,
+  "picture_plant_file": null,
+  "english_name": null
+ },
+ "Larix sukaczewii": {
+  "organism_synonym": "Larix sibirica",
+  "wikipedia_article": "Larix sibirica",
+  "picture_food_id": null,
+  "picture_plant_file": null,
+  "english_name": "Siberian Larch"
+ },
+ "Larrea mexicana": {
+  "organism_synonym": "Larrea tridentata",
+  "wikipedia_article": "Larrea tridentata",
+  "picture_food_id": null,
+  "picture_plant_file": null,
+  "english_name": "Creosote bush"
+ },
+ "Ledebouriella divaricata": {
+  "organism_synonym": "Saposhnikovia divaricata",
+  "wikipedia_article": "Saposhnikovia",
+  "picture_food_id": null,
+  "picture_plant_file": null,
+  "english_name": null
+ },
+ "Ledebouriella seseloides": {
+  "organism_synonym": "Saposhnikovia divaricata",
+  "wikipedia_article": "Saposhnikovia",
+  "picture_food_id": null,
+  "picture_plant_file": null,
+  "english_name": null
+ },
+ "Ligusticum acutilobum": {
+  "organism_synonym": "Angelica acutiloba",
+  "wikipedia_article": "Angelica acutiloba",
+  "picture_food_id": null,
+  "picture_plant_file": "angelica-acutiloba.jpg",
+  "english_name": null
+ },
+ "Lippia citrodora": {
+  "organism_synonym": "Aloysia citrodora",
+  "wikipedia_article": "Aloysia citrodora",
+  "picture_food_id": null,
+  "picture_plant_file": "aloysia-citrodora.jpg",
+  "english_name": "Lemon Verbena"
+ },
+ "Liriope platyphylla": {
+  "organism_synonym": "Liriope muscari",
+  "wikipedia_article": "Liriope muscari",
+  "picture_food_id": null,
+  "picture_plant_file": null,
+  "english_name": null
+ },
+ "Mentha haplocalyx": {
+  "organism_synonym": "Mentha canadensis",
+  "wikipedia_article": "Mentha canadensis",
+  "picture_food_id": null,
+  "picture_plant_file": "mentha-canadensis.jpg",
+  "english_name": null
+ },
+ "Orbignya speciosa": {
+  "organism_synonym": "Attalea speciosa",
+  "wikipedia_article": "Attalea speciosa",
+  "picture_food_id": 1758,
+  "picture_plant_file": null,
+  "english_name": null
+ },
+ "Ormenis multicaulis": {
+  "organism_synonym": "Cladanthus mixtus",
+  "wikipedia_article": "Cladanthus mixtus",
+  "picture_food_id": null,
+  "picture_plant_file": "cladanthus-mixtus.jpg",
+  "english_name": null
+ },
+ "Paulownia imperialis": {
+  "organism_synonym": "Paulownia tomentosa",
+  "wikipedia_article": "Paulownia tomentosa",
+  "picture_food_id": null,
+  "picture_plant_file": "paulownia-tomentosa.jpg",
+  "english_name": "Princess tree"
+ },
+ "Pimenta officinalis": {
+  "organism_synonym": "Pimenta dioica",
+  "wikipedia_article": "Allspice",
+  "picture_food_id": 1274,
+  "picture_plant_file": null,
+  "english_name": "Allspice"
+ },
+ "Piptadenia colubrina": {
+  "organism_synonym": "Anadenanthera colubrina",
+  "wikipedia_article": "Anadenanthera colubrina",
+  "picture_food_id": null,
+  "picture_plant_file": null,
+  "english_name": null
+ },
+ "Pyrus cydonia": {
+  "organism_synonym": "Cydonia oblonga",
+  "wikipedia_article": "Quince",
+  "picture_food_id": 1057,
+  "picture_plant_file": null,
+  "english_name": "Quince"
+ },
+ "Rauvolfia canescens": {
+  "organism_synonym": "Rauvolfia tetraphylla",
+  "wikipedia_article": "Rauvolfia tetraphylla",
+  "picture_food_id": null,
+  "picture_plant_file": null,
+  "english_name": null
+ },
+ "Rehmannia chinensis": {
+  "organism_synonym": "Rehmannia glutinosa",
+  "wikipedia_article": "Rehmannia glutinosa",
+  "picture_food_id": null,
+  "picture_plant_file": "rehmannia-glutinosa.jpg",
+  "english_name": null
+ },
+ "Sageretia theezans": {
+  "organism_synonym": "Sageretia thea",
+  "wikipedia_article": "Sageretia theezans",
+  "picture_food_id": null,
+  "picture_plant_file": null,
+  "english_name": null
+ },
+ "Serenoa serrulata": {
+  "organism_synonym": "Serenoa repens",
+  "wikipedia_article": null,
+  "picture_food_id": null,
+  "picture_plant_file": "serenoa-repens.jpg",
+  "english_name": null
+ },
+ "Sterculia acuminata": {
+  "organism_synonym": "Cola acuminata",
+  "wikipedia_article": "Cola acuminata",
+  "picture_food_id": null,
+  "picture_plant_file": "cola-acuminata.jpg",
+  "english_name": "Kola"
+ },
+ "Sulculus diversicolor": {
+  "organism_synonym": "Haliotis diversicolor",
+  "wikipedia_article": "Haliotis diversicolor",
+  "picture_food_id": null,
+  "picture_plant_file": null,
+  "english_name": null
+ }
+}
