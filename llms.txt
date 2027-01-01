@@ -2,7 +2,8 @@
 
 > Which chemical substances occur in foods, dietary supplements and cosmetics. A non-commercial database that links FooDB, NIH DSLD and EU CosIng through one list of substances.
 
-The IngreScope web page draws everything in the browser from Parquet files, so its HTML holds no data. Read the files below instead.
+The IngreScope web page draws everything in the browser from Parquet files, so its own HTML holds no data. Read the files below instead.
+For one food or one substance there is a plain HTML page with every recorded amount and its sources: see [all foods](food/index.html), [all substances with a recorded amount](ingredient/index.html) and [sitemap.xml](sitemap.xml). Estimates and doubtful records are not on these pages.
 
 - Terms: the compiled tables are CC BY-NC 4.0 (non-commercial, credit required). Files whose name starts with `off_` hold Open Food Facts data under ODbL 1.0. The `health_claim` files hold texts of the European Union and the `cosmetic_opinion` files its lists of opinions, both under CC BY 4.0. Pictures have their own licences.
 - Most food records are estimates, not measurements. Check the evidence status before quoting an amount: `quantified` = recorded amount, with its origin in `source_reference`, `detected` = present without amount, `estimated` = predicted by FooDB, `unspecified` = FooDB does not say.
@@ -14,7 +15,7 @@ The IngreScope web page draws everything in the browser from Parquet files, so i
 - The `cosmetic_opinion` files only say that a committee published an opinion and link to it. Read the opinion itself before you say what it found.
 - `substance_id` and `food_id` join the tables. They may change between versions.
 - This is not medical, dietary, toxicological or regulatory advice.
-- Cite as: Görög, G. (2027). IngreScope: substances in foods, dietary supplements and cosmetics (version 1.0.3) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25869094 (if it does not open, the package has not been released there yet)
+- Cite as: Görög, G. (2027). IngreScope: substances in foods, dietary supplements and cosmetics (version 1.0.3) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25869094
 - Errors, questions and rights: gorog.gyorgy@semmelweis.hu
 
 ## Documentation
