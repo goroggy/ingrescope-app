@@ -3,7 +3,6 @@
 Works the amounts out again from the Parquet files, without the code that wrote the pages. Fails if an amount, a range, a unit, a number of
 records or a source differs, if a page is missing or too many, if a doubtful, estimated or zero record got onto a page, or if a link leads nowhere.
 """
-import json
 import os
 import sys
 from collections import Counter, defaultdict
@@ -95,10 +94,6 @@ for name in ("occurrence", "food", "substance", "source_reference"):
 # The rule of the app, written down a second time: a recorded amount without a doubt, zeros only beside an amount above zero.
 connection.execute("""CREATE TABLE shown AS SELECT *, coalesce(quantity_value, quantity_low) AS low, coalesce(quantity_value, quantity_high) AS high
     FROM occurrence WHERE status = 'quantified' AND doubt IS NULL AND NOT is_absent AND coalesce(quantity_value, quantity_high) IS NOT NULL""")
-balance = json.loads((Path(__file__).parents[1] / "src" / "model" / "massBalance.json").read_text(encoding="utf-8"))
-connection.executemany("DELETE FROM shown WHERE food_id = ? AND reference_id = ? AND high > 0", balance["allAmountsOf"])
-connection.executemany(f"""DELETE FROM shown WHERE food_id = ? AND reference_id = ? AND high > 0 AND quantity_unit = 'mg/100 g'
-    AND substance_id IN ({", ".join(map(str, balance["mainComponents"]))})""", balance["mainComponentsOf"])
 connection.execute("DELETE FROM shown WHERE (food_id, substance_id) NOT IN (SELECT (food_id, substance_id) FROM shown WHERE high > 0)")
 # 100 g of a food cannot hold more than 100 g; 3 g are left for rounding. No source whose amounts are shown may say otherwise.
 MAIN_COMPONENTS, MOST_GRAMS = ("water", "proteins", "fat", "carbohydrate", "ash"), 103

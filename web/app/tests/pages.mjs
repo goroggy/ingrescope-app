@@ -44,15 +44,15 @@ const VISITS = {
   "food-range": ["#/food/1038", async (page) => {
     await page.locator("main:not([hidden]) td", { hasText: "600–1,750 mg/100 g" }).waitFor();
   }, "source does not say whether the amount is of the fresh or the dried"],
-  // 81 g of water and 78 g of carbohydrate in 100 g: hidden at first, and the reason stands beside them.
+  // 81 g of water in 100 g of the fresh flower, 78 g of carbohydrate in the dried one: hidden at first, and the reason stands beside it.
   "food-impossible-sum": ["#/food/1038", async (page) => {
-    const water = page.locator("main:not([hidden]) tbody tr", { hasText: /^Water/ });
+    const carbohydrate = page.locator("main:not([hidden]) tbody tr", { hasText: /^Carbohydrate/ });
     await page.locator("main:not([hidden]) tbody tr").first().waitFor();
-    if (await water.count())
+    if (await carbohydrate.count())
       throw new Error("an amount of an impossible sum is shown at first");
     await page.locator('main:not([hidden]) [data-status="doubtful"]').click();
-    await water.first().waitFor();
-  }, "do not fit into 100 g of the fresh food"],
+    await carbohydrate.first().waitFor();
+  }, "In a plant with much water the two differ several times"],
   "food-allergen": ["#/food/1230", null, "EU allergens of this food"],
   "food-new-drawing": ["#/food/1923", async (page) => {
     await page.locator("main:not([hidden]) figure img").scrollIntoViewIfNeeded(); // pictures load when they come into sight

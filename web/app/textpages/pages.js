@@ -65,7 +65,7 @@ export async function prepare() {
       SELECT substance_id, count(DISTINCT food_id) AS foods FROM occurrence WHERE ${`kind IN (${kinds}) AND highest > 0`} GROUP BY substance_id) USING (substance_id)
     WHERE food_count IS DISTINCT FROM coalesce(foods, 0)`);
   if (wrong)
-    throw new Error(`${wrong} substances have a number of foods that does not fit their amounts: run python review/mass_balance.py`);
+    throw new Error(`${wrong} substances have a number of foods that does not fit their amounts`);
 
   const byId = (rows, key) => new Map(rows.map((row) => [row[key], row]));
   const grouped = (rows, key) => Map.groupBy(rows, (row) => row[key]);

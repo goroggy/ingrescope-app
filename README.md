@@ -36,8 +36,8 @@ The scripts that collect, clean and link the source data are not published.
 
 ## Data and citation
 
-Görög, G. (2027). *IngreScope: substances in foods, dietary supplements and cosmetics* (version 1.0.3) [Data set]. Zenodo.
-https://doi.org/10.5281/zenodo.25869094
+Görög, G. (2027). *IngreScope: substances in foods, dietary supplements and cosmetics* (version 1.0.4) [Data set]. Zenodo.
+https://doi.org/10.5281/zenodo.25894227
 
 ## Contact
 

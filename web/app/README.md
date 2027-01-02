@@ -18,8 +18,6 @@ npm run measure         # load and filter times
 - `src/model/`: filter rules and evidence status, no SQL or DOM
 - `src/pages/`: one module per page; each loads only the tables it needs
 - `src/view/`: display parts shared by the pages
-- `review/mass_balance.py`: finds the sources whose water, protein, fat, carbohydrate and ash weigh more than the food itself, and writes `src/model/massBalance.json`.
-  The app and the text pages treat their amounts as doubtful. Run it again after every change of the data files; `npm run test:textpages` fails if it was forgotten.
 - `textpages/`: writes one plain page per food (`food/watercress/`) and per substance with a recorded amount (`ingredient/quercetin/`), two lists of them and `sitemap.xml`,
   for search engines and readers without JavaScript. They come from the same data files, rules and display parts as the app, at every build; they need an installed Chrome.
   Their public address is the `homepage` in `package.json`.

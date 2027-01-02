@@ -3,9 +3,8 @@ import { marked } from "marked";
 import attribution from "../../../../ATTRIBUTION.md?raw";
 import dataLicense from "../../../../DATA_LICENSE.md?raw";
 import { DATA_PACKAGE } from "../model/dataPackage.js";
-import MASS_BALANCE from "../model/massBalance.json" with { type: "json" };
 import { orderBy, textKey } from "../data/sorting.js";
-import { contactPanel, element, formatCount, heading, link, note, table, tableRow } from "../view/dom.js";
+import { contactPanel, element, heading, link, note, table, tableRow } from "../view/dom.js";
 import { createSorting, sortedPart } from "../view/sortedTable.js";
 
 export const tables = (database) => ["plant_picture", "protein_picture", ...(database.has("food_picture") ? ["food_picture", "food"] : [])];
@@ -47,8 +46,8 @@ const reliabilityPanel = () => element("section", { class: "panel document", id:
     "Most food records are predictions of FooDB, not measurements. They are hidden at first, and we did not check them.",
     "An amount is what one source recorded, mostly through FooDB. Another variety, soil, season or method gives another amount.",
     "Only part of the amounts that come from articles was compared with the article itself.",
-    `Where the water, protein, fat, carbohydrate and ash of one source weigh more than ${MASS_BALANCE.mostGrams} g in 100 g, the app hides the amounts behind it as doubtful: ${formatCount(MASS_BALANCE.hiddenAmounts)} records, most of them of Dr. Duke's database, which mixes fresh and dried material. `
-      + "This is a rule of the app. The downloadable files do not have these marks yet; the next version of the data will.",
+    "Dr. Duke's database often does not say whether an amount is of the fresh or the dried plant. Where a food composition table has the same substance, such an amount is hidden as doubtful. "
+      + "The others say “Fresh or dry?”: they can be several times too high for the fresh food.",
     "A missing record never means that the substance is not in the food.",
     "Links between names on labels, plants and substances were made largely by rules. Doubtful ones were left out, so some are missing.",
   ].map((text) => element("li", {}, text))),
