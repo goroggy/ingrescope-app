@@ -1,14 +1,14 @@
 {
-  "exported_on": "2027-01-01",
+  "exported_on": "2027-01-02",
   "records_of_nameless_substances_left_out": 220523,
   "files": {
     "occurrence": {
-      "rows": 5330328,
-      "bytes": 9741423
+      "rows": 5326238,
+      "bytes": 9699272
     },
     "doubt": {
-      "rows": 76,
-      "bytes": 4902
+      "rows": 81,
+      "bytes": 5264
     },
     "food": {
       "rows": 992,
@@ -16,7 +16,7 @@
     },
     "substance": {
       "rows": 71381,
-      "bytes": 886813
+      "bytes": 886789
     },
     "synonym": {
       "rows": 48657,
@@ -60,7 +60,7 @@
     },
     "supplement": {
       "rows": 70164,
-      "bytes": 1127891
+      "bytes": 1128698
     },
     "supplement_label": {
       "rows": 214764,
@@ -68,7 +68,7 @@
     },
     "supplement_dose": {
       "rows": 2019402,
-      "bytes": 6890921
+      "bytes": 6890984
     },
     "health_claim": {
       "rows": 2337,
@@ -99,12 +99,12 @@
       "bytes": 172650
     },
     "supplement_source": {
-      "rows": 40857,
-      "bytes": 332352
+      "rows": 40859,
+      "bytes": 333423
     },
     "wikipedia_text": {
       "rows": 8463,
-      "bytes": 720528
+      "bytes": 720365
     },
     "plant_picture": {
       "rows": 1576,

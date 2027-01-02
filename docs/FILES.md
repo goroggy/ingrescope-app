@@ -100,7 +100,7 @@
 - `picture_food_id`: int32
 - `picture_plant_file`: string
 
-## doubt.parquet (76 rows)
+## doubt.parquet (81 rows)
 
 - `doubt`: string
 - `reason`: string
@@ -182,7 +182,7 @@
 - `substance_id`: int32
 - `relation`: string
 
-## occurrence.parquet (5,330,328 rows)
+## occurrence.parquet (5,326,238 rows)
 
 - `substance_id`: int32
 - `food_id`: int32
@@ -314,7 +314,7 @@
 - `product_name`: string
 - `brand_name`: string
 
-## supplement_source.parquet (40,857 rows)
+## supplement_source.parquet (40,859 rows)
 
 - `supplement_id`: int32
 - `position`: int32

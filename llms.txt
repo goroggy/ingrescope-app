@@ -8,7 +8,7 @@ For one food or one substance there is a plain HTML page with every recorded amo
 - Terms: the compiled tables are CC BY-NC 4.0 (non-commercial, credit required). Files whose name starts with `off_` hold Open Food Facts data under ODbL 1.0. The `health_claim` files hold texts of the European Union and the `cosmetic_opinion` files its lists of opinions, both under CC BY 4.0. Pictures have their own licences.
 - Most food records are estimates, not measurements. Check the evidence status before quoting an amount: `quantified` = recorded amount, with its origin in `source_reference`, `detected` = present without amount, `estimated` = predicted by FooDB, `unspecified` = FooDB does not say.
 - A record with a `doubt` is clearly doubtful, is about something else than the food, or is a zero or a bare report without any source; the table `doubt` gives the reason. The web page hides it at first, and `food_count` leaves it out. Do not quote such a record. A `detected` record can have a `doubt` too.
-- Dr. Duke's database mixes amounts of fresh and of dried plants. Where the water, protein, fat, carbohydrate and ash of one of its references (one `food_id` and `reference_id`) add up to more than 103 g in 100 g, do not quote any amount of that reference. The web page hides them as doubtful; the `doubt` column does not mark them yet.
+- Dr. Duke's database mixes amounts of fresh and of dried plants. A record with `is_dryness_unknown` = true can be of either: say so when you quote it. Where food composition tables have the substance too, such a record has the `doubt` `duke_basis_open`; where it, or the high end of its range, is more than three times the highest amount of every other source, `duke_above_others`.
 - The number of records of a substance in a food is no weight of evidence: sources copy from each other. Repeats that could be recognised are left out.
 - In a random sample of 200 measured substances, 9.5% had an error (95% interval 6.2 to 14.4%), 5.0% a visible one; those were corrected, others surely remain. Name the original source with every amount.
 - A missing record does not mean that the substance is absent. A record with `is_absent` = true is recorded as zero. For the foods that contain a substance, count `quantified` records above zero without a `doubt`, as `food_count` does.
@@ -16,7 +16,7 @@ For one food or one substance there is a plain HTML page with every recorded amo
 - The `cosmetic_opinion` files only say that a committee published an opinion and link to it. Read the opinion itself before you say what it found.
 - `substance_id` and `food_id` join the tables. They may change between versions.
 - This is not medical, dietary, toxicological or regulatory advice.
-- Cite as: Görög, G. (2027). IngreScope: substances in foods, dietary supplements and cosmetics (version 1.0.3) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25869094
+- Cite as: Görög, G. (2027). IngreScope: substances in foods, dietary supplements and cosmetics (version 1.0.4) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25894227
 - Errors, questions and rights: gorog.gyorgy@semmelweis.hu
 
 ## Documentation

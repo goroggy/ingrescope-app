@@ -8,8 +8,8 @@ https://creativecommons.org/licenses/by-nc/4.0/
 You may copy, share and adapt them for non-commercial purposes if you credit IngreScope and the sources in
 `ATTRIBUTION.md`, link to the licence and say what you changed.
 
-**Cite as:** Görög, György (2027). IngreScope: substances in foods, dietary supplements and cosmetics (version 1.0.3) [data set].
-Zenodo. https://doi.org/10.5281/zenodo.25869094
+**Cite as:** Görög, György (2027). IngreScope: substances in foods, dietary supplements and cosmetics (version 1.0.4) [data set].
+Zenodo. https://doi.org/10.5281/zenodo.25894227
 
 Exceptions:
 
